@@ -39,7 +39,7 @@ DimProduct  (ProductID PK) -----------------------------------+--> FactOrderDeta
 | File | What it does |
 |---|---|
 | `01_create_schema_and_load.sql` | Creates the database, staging table, dimensions and fact table, loads the CSV, adds foreign keys |
-| `02_analysis_queries.sql` | Business queries, one view and one stored procedure |
+| `02_analysis_queries.sql` | 15 business queries, one view and one stored procedure |
 | `MiniProject_SQL_Data.csv` | Source data |
 
 ## How to run
@@ -55,7 +55,8 @@ DimProduct  (ProductID PK) -----------------------------------+--> FactOrderDeta
 - Aggregations with `GROUP BY` and `HAVING`
 - Subquery to find products with above-average sales
 - `CASE` statement to segment customers by total sales
-- CTE for monthly sales
+- Two CTEs: monthly sales, and yearly sales with year-over-year growth
+- Window function (`LAG`) to compare each year with the previous one
 - View: `vw_CategoryPerformance`
 - Stored procedure: `GetSalesReport` (sales, profit, quantity and orders between two dates)
 
@@ -77,6 +78,12 @@ DimProduct  (ProductID PK) -----------------------------------+--> FactOrderDeta
 **Top product:** The Canon imageCLASS 2200 Advanced Copier is the most profitable product, with 25,200 in profit.
 
 **Shipping:** Standard Class carries about 59% of all sales (1,357,934).
+
+**Yearly trend:** Sales were 483,966 in 2016 and dipped 2.8% in 2017 (470,533), while profit rose from 49,556 to 61,619. Sales then grew 29.5% in 2018 (609,206) and 20.4% in 2019 (733,215), with profit reaching 93,439 in 2019.
+
+**Loss-making sub-categories:** Three sub-categories have a negative total profit: Tables (-17,725 on 206,966 in sales), Bookcases (-3,473 on 114,880) and Supplies (-1,189 on 46,674).
+
+**Discounts:** Order lines with no discount made 320,988 in profit and lines with up to 20% discount made 100,785, while lines with a discount above 20% lost 135,364 despite 362,489 in sales. This query shows the link between deep discounts and losses, but does not prove the cause.
 
 ## Skills demonstrated
 

@@ -175,6 +175,63 @@ GROUP BY
     c.Segment
 ORDER BY
     TotalSales DESC;
+
+-- 2nd CTE: yearly sales, profit and growth vs previous year
+WITH YearlySales AS
+(
+    SELECT
+        YEAR(o.OrderDate) AS SalesYear,
+        SUM(f.Sales)      AS TotalSales,
+        SUM(f.Profit)     AS TotalProfit
+    FROM FactOrderDetails f
+    JOIN DimOrders o
+        ON f.OrderID = o.OrderID
+    GROUP BY YEAR(o.OrderDate)
+)
+SELECT
+    SalesYear,
+    TotalSales,
+    TotalProfit,
+    ROUND(
+        (TotalSales - LAG(TotalSales) OVER (ORDER BY SalesYear))
+        / LAG(TotalSales) OVER (ORDER BY SalesYear) * 100
+    , 2) AS SalesGrowthPct
+FROM YearlySales
+ORDER BY SalesYear;
+
+-- Sub-categories with negative total profit
+SELECT
+    p.SubCategory,
+    SUM(f.Sales)  AS TotalSales,
+    SUM(f.Profit) AS TotalProfit
+FROM FactOrderDetails f
+JOIN DimProduct p
+    ON f.ProductID = p.ProductID
+GROUP BY
+    p.SubCategory
+HAVING SUM(f.Profit) < 0
+ORDER BY
+    TotalProfit;
+
+-- Discount impact on profit
+SELECT
+    CASE
+        WHEN f.Discount = 0    THEN 'No Discount'
+        WHEN f.Discount <= 0.2 THEN 'Up to 20%'
+        ELSE 'Above 20%'
+    END AS DiscountBand,
+    COUNT(*)      AS OrderLines,
+    SUM(f.Sales)  AS TotalSales,
+    SUM(f.Profit) AS TotalProfit
+FROM FactOrderDetails f
+GROUP BY
+    CASE
+        WHEN f.Discount = 0    THEN 'No Discount'
+        WHEN f.Discount <= 0.2 THEN 'Up to 20%'
+        ELSE 'Above 20%'
+    END
+ORDER BY
+    MIN(f.Discount);
 GO
 
 -- View 
